@@ -1,11 +1,16 @@
 import { config } from "dotenv";
 import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
+import { existsSync } from "fs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-config({ path: resolve(__dirname, "../.env") });
+// Load .env from tool directory if it exists (won't override existing env vars)
+const envPath = resolve(__dirname, "../.env");
+if (existsSync(envPath)) {
+  config({ path: envPath });
+}
 
 export const WORDPRESS_API_URL = process.env.WORDPRESS_API_URL;
 export const WORDPRESS_APP_USER = process.env.WORDPRESS_APP_USER;
@@ -15,7 +20,7 @@ if (!WORDPRESS_API_URL || !WORDPRESS_APP_USER || !WORDPRESS_APP_PASSWORD) {
   console.error(
     JSON.stringify({
       ok: false,
-      error: "Missing WORDPRESS_API_URL, WORDPRESS_APP_USER, or WORDPRESS_APP_PASSWORD in .env",
+      error: "Missing WORDPRESS_API_URL, WORDPRESS_APP_USER, or WORDPRESS_APP_PASSWORD. Set in env or .env file.",
     })
   );
   process.exit(1);
