@@ -48,11 +48,14 @@ posts
   });
 
 posts
-  .command("get <id>")
+  .command("get [id]")
   .description("Get a single post")
-  .action(async (id) => {
+  .option("--id <id>", "Post ID (alias for positional argument)")
+  .action(async (id, opts) => {
     try {
-      const post = await wpRequest(`/posts/${id}`, { params: { context: "edit" } });
+      const resolvedId = opts.id || id;
+      if (!resolvedId) fail("Missing post ID. Use positional <id> or --id <id>.");
+      const post = await wpRequest(`/posts/${resolvedId}`, { params: { context: "edit" } });
       ok(fullPost(post));
     } catch (e: any) { fail(e.message); }
   });
@@ -162,11 +165,14 @@ pages
   });
 
 pages
-  .command("get <id>")
+  .command("get [id]")
   .description("Get a single page")
-  .action(async (id) => {
+  .option("--id <id>", "Page ID (alias for positional argument)")
+  .action(async (id, opts) => {
     try {
-      const page = await wpRequest(`/pages/${id}`, { params: { context: "edit" } });
+      const resolvedId = opts.id || id;
+      if (!resolvedId) fail("Missing page ID. Use positional <id> or --id <id>.");
+      const page = await wpRequest(`/pages/${resolvedId}`, { params: { context: "edit" } });
       ok(fullPage(page));
     } catch (e: any) { fail(e.message); }
   });

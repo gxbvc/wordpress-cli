@@ -7,14 +7,14 @@ Manage WordPress sites via the REST API. Posts, pages, media, categories, tags, 
 ```bash
 # Posts
 wordpress-cli posts list [--status publish|draft] [--search q] [--per-page 10] [--page 1] [--category ID] [--tag ID]
-wordpress-cli posts get <id>
+wordpress-cli posts get [id] [--id ID]
 wordpress-cli posts create --title "Title" [--content "<p>HTML</p>"] [--content-file path] [--status draft|publish] [--categories 1,2] [--tags 3,4] [--slug url-slug] [--featured-media ID]
 wordpress-cli posts update <id> [--title] [--content] [--content-file] [--status] [--categories] [--tags] [--slug] [--featured-media]
 wordpress-cli posts delete <id> [--force]
 
 # Pages
 wordpress-cli pages list [--status publish] [--search q] [--per-page 50]
-wordpress-cli pages get <id>
+wordpress-cli pages get [id] [--id ID]
 wordpress-cli pages create --title "Title" [--content html] [--content-file path] [--status draft] [--slug s] [--parent ID]
 wordpress-cli pages update <id> [--title] [--content] [--status] [--slug]
 wordpress-cli pages delete <id> [--force]
@@ -84,10 +84,126 @@ Requires `.env` with:
 
 See `.env.example`.
 
+## JSON output format
+
+All commands print a single JSON object to stdout.
+
+### Success envelope
+
+```json
+{"ok":true,"data":{...}}
+```
+
+### Error envelope
+
+```json
+{"ok":false,"error":"..."}
+```
+
+### Common response shapes
+
+`pages list`:
+
+```json
+{
+  "ok": true,
+  "data": {
+    "pages": [
+      {
+        "id": 2,
+        "title": "Sample Page",
+        "slug": "sample-page",
+        "status": "publish",
+        "date": "2026-01-01T12:00:00",
+        "link": "https://example.com/sample-page/",
+        "parent": 0,
+        "menu_order": 0
+      }
+    ],
+    "total": 1,
+    "totalPages": 1
+  }
+}
+```
+
+`pages get` (supports either `pages get 2` or `pages get --id 2`; if both are provided, `--id` wins):
+
+```json
+{
+  "ok": true,
+  "data": {
+    "id": 2,
+    "title": "Sample Page",
+    "slug": "sample-page",
+    "status": "publish",
+    "date": "2026-01-01T12:00:00",
+    "link": "https://example.com/sample-page/",
+    "parent": 0,
+    "menu_order": 0,
+    "content": "<p>...</p>",
+    "author": 1,
+    "modified": "2026-01-02T12:00:00",
+    "template": "",
+    "meta": {}
+  }
+}
+```
+
+`posts list`:
+
+```json
+{
+  "ok": true,
+  "data": {
+    "posts": [
+      {
+        "id": 123,
+        "title": "Hello World",
+        "slug": "hello-world",
+        "status": "publish",
+        "date": "2026-01-01T12:00:00",
+        "link": "https://example.com/hello-world/",
+        "categories": [1],
+        "tags": [4],
+        "featured_media": 456,
+        "excerpt": "Short excerpt..."
+      }
+    ],
+    "total": 10,
+    "totalPages": 1,
+    "page": 1
+  }
+}
+```
+
+`posts get` (supports either `posts get 123` or `posts get --id 123`; if both are provided, `--id` wins):
+
+```json
+{
+  "ok": true,
+  "data": {
+    "id": 123,
+    "title": "Hello World",
+    "slug": "hello-world",
+    "status": "publish",
+    "date": "2026-01-01T12:00:00",
+    "link": "https://example.com/hello-world/",
+    "categories": [1],
+    "tags": [4],
+    "featured_media": 456,
+    "excerpt": "Short excerpt...",
+    "content": "<p>...</p>",
+    "author": 1,
+    "modified": "2026-01-02T12:00:00",
+    "format": "standard",
+    "meta": {}
+  }
+}
+```
+
 ## Notes
 
 - Uses WordPress REST API v2 with Application Password auth
-- All output is `{ok: true, data: ...}` or `{ok: false, error: "..."}` JSON
 - Content fields accept raw HTML
 - `--content-file` reads HTML from a file (useful for large posts)
 - Post/page creation defaults to `draft` status; use `--status publish` to publish immediately
