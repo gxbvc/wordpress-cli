@@ -78,7 +78,7 @@ wordpress-cli search "magic show"
 ## Configuration
 
 Requires `.env` with:
-- `WORDPRESS_API_URL` — site URL (e.g., `https://triggmagic.com`)
+- `WORDPRESS_API_URL` — site URL (e.g., `https://example.com`)
 - `WORDPRESS_APP_USER` — WordPress username
 - `WORDPRESS_APP_PASSWORD` — Application Password (generate in WP Admin → Users → Profile → Application Passwords)
 
